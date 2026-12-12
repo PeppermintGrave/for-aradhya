@@ -46,13 +46,21 @@ button,a,input{font:inherit;-webkit-tap-highlight-color:transparent}button:focus
 <p class="eyebrow">A LITTLE NOTE, FROM ME TO YOU</p>
 <h1 id="letterTitle">For Aradhya.</h1>
 <div class="copy">
-<p class="hello">Hey Aradhya,</p>
-<p>Feels a little weird making a whole page for someone I literally see every day, knowing you might never even stumble across it. Still, I wanted to leave something here for you, with no expectations attached.</p>
-<p>There are just some things that are easier to write down than say out loud in person. Nothing complicated—I just genuinely hope you're doing alright, things are going well for you lately, and you have plenty of reasons to smile.</p>
-<p>I put this together as a quiet way of saying I care, without making things awkward or asking anything of you.</p>
-<p>Maybe you'll never see this. Part of me really hopes you do, though. And if you are reading this right now, I hope today is a good one for you.</p>
+  <p class="hello">Hey Aradhya,</p>
+
+  <p>Feels a little weird making a whole page for someone I literally see every day, knowing you might never even stumble across it. Still, I wanted to leave something here for you, with no expectations attached.</p>
+
+  <p>There are just some things that are easier to write down than say out loud in person. Nothing complicated—I just genuinely hope you're doing alright, that things are going well for you, and that you always have plenty of reasons to smile.</p>
+
+  <p>I put this together as a quiet way of saying I care, without making things awkward or asking anything of you.</p>
+
+  <p>Maybe you'll never see this. Part of me really hopes you do, though. And if you are reading this right now, I hope today is a good one for you.</p>
 </div>
-<p class="signature">With care,<br><span>PeppermintGrave</span></p>
+
+<p class="signature">
+  With care,<br>
+  <span>PeppermintGrave</span>
+</p>
 </article>
 <div class="actions"><a class="action primary" href="https://peppermintgrave.github.io/for-aradhya/?music-archive">A little more, in music ♡</a></div>
 <p class="foot">MADE QUIETLY, WITH LOVE AND PEACE · PEPPERMINTGRAVE</p>
@@ -98,7 +106,7 @@ let transitionBusy=false;
 function applyRoute(){
  const show=new URLSearchParams(location.search).has("music-archive");
  letter.hidden=show;archive.hidden=!show;
- document.title=show?"The Music Archive — For Aradhya ♡":"For Aradhya — PeppermintGrave";
+ document.title=show?"The Music Archive — For Aradhya ᥫ᭡":"For Aradhya — PeppermintGrave";
  window.scrollTo(0,0);
 }
 function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
