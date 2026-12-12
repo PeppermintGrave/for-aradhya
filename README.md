@@ -1,52 +1,64 @@
-
 # For Aradhya ♡
 
-A little corner of the internet, made with love.
+*A little place on the internet, made with love.*
 
-This website is something personal to me, dedicated to Aradhya. I wanted to create something a little different from an ordinary message — something that could hold my thoughts, feelings, and even the music I've created.
+I made this website for someone special.
 
-It's simple, personal, and made with care.
+I'm PeppermintGrave, and this is a small personal project dedicated to Aradhya. I wanted to create something that could hold a few words I haven't been able to say, along with music I've created with my team.
 
-## ♡ What's Inside
+I don't know if she'll ever come across this little corner of the internet.
 
-### The Love Letter
-A small letter dedicated to Aradhya, with a few words I wanted her to have.
+But I genuinely hope she does.
 
-### The Music Archive
+## ♡ The Little Note
+
+A personal letter, written from my perspective.
+
+Nothing extravagant. Just a few honest words, a little warmth, and something I wish Aradhya could read someday.
+
+## ♡ The Music Archive
+
 A collection of ten original tracks created by me, under the name **PeppermintGrave**, together with my team.
 
-Every song was created with Aradhya in my thoughts. Some things are difficult to express through ordinary words, so I let a little of them become music instead.
+I created these songs with Aradhya in my thoughts.
 
-## ♡ Website
+Music has its own way of expressing things that ordinary words sometimes cannot. I wanted to give those songs a little home here, too.
 
-**Main Page**
+## ♡ Visit
+
+**The Little Note**
 
 https://peppermintgrave.github.io/for-aradhya/
 
-**Music Archive**
+**The Music Archive**
 
 https://peppermintgrave.github.io/for-aradhya/?music-archive
 
-## ♡ Credits
+## ♡ About the Project
 
-- **Created by:** PeppermintGrave
+- **Creator:** PeppermintGrave
 - **Dedicated to:** Aradhya
+- **Artist:** PeppermintGrave
 - **Music:** PeppermintGrave & Team
 - **Hosting:** GitHub Pages
 - **Font:** Custom MergedFont.ttf
 
-## ♡ Technology
+## ♡ Built With
 
 - HTML5
 - CSS3
 - Vanilla JavaScript
 - GitHub Pages
-- GitHub-hosted audio files
+- GitHub-hosted MP3 files
 
-No backend, database, or external framework is required.
+The entire website runs through a single `index.html` file. No backend, database, or external frameworks are needed.
 
 ---
 
-*Some things are easier to express through music. Some are easier to leave in a letter.*
+*I made this with love, happiness, and peace.*
 
-**For you, Aradhya. Always with love. ♡**
+*And with the hope that someday, you might see it.*
+
+**For you, Aradhya. ♡**
+
+— PeppermintGrave
