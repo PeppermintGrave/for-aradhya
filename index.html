@@ -25,9 +25,17 @@ button,a,input{font:inherit;-webkit-tap-highlight-color:transparent}button:focus
 .tracks{list-style:none;margin:0;padding:7px 12px 12px}.track{margin:3px 0}.track-button{width:100%;display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:11px;padding:12px;border:1px solid transparent;border-radius:11px;color:var(--ink);background:transparent;text-align:left;cursor:pointer}.track-button:hover{background:rgba(255,255,255,.035)}.track-button[aria-current=true]{border-color:rgba(233,182,201,.23);background:rgba(197,139,174,.1)}.track-no{color:#9e8fa8;text-align:center;font-size:.82rem;font-variant-numeric:tabular-nums}.track-title{overflow:hidden;color:#e9e0e9;white-space:nowrap;text-overflow:ellipsis;font-size:.98rem}.track-state{min-width:54px;color:#c49bb9;text-align:right;font-size:.73rem}.track-button[aria-current=true] .track-title{color:var(--rose)}.status{min-height:1.4em;margin:0;padding:0 18px 14px;color:#c6aebf;font-size:.8rem;text-align:center}
 .closing{max-width:630px;margin:29px auto 0;color:#cbbdce;font-size:1rem;line-height:1.85;text-align:center}.closing-signature{margin:12px 0 0;color:var(--rose);text-align:center}.back{display:table;margin:24px auto 0;padding:7px 10px;color:#cbbbd8;text-decoration:none;border-bottom:1px solid rgba(203,187,216,.28)}.back:hover{color:var(--rose);border-color:var(--rose)}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Mosaic page transition: squares cover the old view, then uncover the new one. */
+.mosaic-overlay{position:fixed;inset:0;z-index:99999;display:grid;pointer-events:none;overflow:hidden;contain:strict}
+.mosaic-tile{min-width:0;min-height:0;opacity:0;background:linear-gradient(145deg,#21172a,#100d18 75%);transform:scale(.72);will-change:transform,opacity}
+.mosaic-tile.cover{animation:mosaic-cover .27s cubic-bezier(.2,.7,.25,1) both}
+.mosaic-tile.reveal{animation:mosaic-reveal .27s cubic-bezier(.2,.7,.25,1) both}
+@keyframes mosaic-cover{0%{opacity:0;transform:scale(.72)}70%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
+@keyframes mosaic-reveal{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.72)}}
 @media(max-width:600px){.view{padding-left:13px;padding-right:13px}.letter{padding:34px 24px}.controls{grid-template-columns:1fr auto;gap:14px 10px}.timeline{grid-column:1/-1;grid-row:2}.transport{grid-column:1;grid-row:1}.volume{grid-column:2;grid-row:1}.volume .range{width:58px}.tracks{padding-left:7px;padding-right:7px}.track-button{grid-template-columns:27px minmax(0,1fr) auto;gap:8px;padding:12px 8px}.track-title{font-size:.92rem}}
 @media(max-width:360px){.volume .range{width:47px}.transport{gap:5px}.icon{width:37px;height:37px}.icon.main{width:44px;height:44px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}.mosaic-tile.cover,.mosaic-tile.reveal{animation-duration:.01ms}}
 </style>
 </head>
 <body>
@@ -87,8 +95,63 @@ button,a,input{font:inherit;-webkit-tap-highlight-color:transparent}button:focus
 (() => {
 "use strict";
 const letter=document.getElementById("letterView"),archive=document.getElementById("archiveView");
-function route(){const show=new URLSearchParams(location.search).has("music-archive");letter.hidden=show;archive.hidden=!show;document.title=show?"The Music Archive — For Aradhya ♡":"For Aradhya — PeppermintGrave"}
-addEventListener("popstate",route);route();
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let transitionBusy=false;
+
+function applyRoute(){
+ const show=new URLSearchParams(location.search).has("music-archive");
+ letter.hidden=show;archive.hidden=!show;
+ document.title=show?"The Music Archive — For Aradhya ♡":"For Aradhya — PeppermintGrave";
+ window.scrollTo(0,0);
+}
+function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+function shuffledOrder(count){
+ const order=Array.from({length:count},(_,i)=>i);
+ for(let i=count-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ return order;
+}
+async function runMosaic(changeView){
+ if(transitionBusy)return;
+ if(reduceMotion){changeView();return}
+ transitionBusy=true;
+ const tileSize=48;
+ const cols=Math.max(6,Math.ceil(window.innerWidth/tileSize));
+ const rows=Math.max(8,Math.ceil(window.innerHeight/tileSize));
+ const total=cols*rows,stagger=7,duration=270;
+ const order=shuffledOrder(total);
+ const overlay=document.createElement("div");
+ overlay.className="mosaic-overlay";
+ overlay.setAttribute("aria-hidden","true");
+ overlay.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+ overlay.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;
+ const tiles=Array.from({length:total},()=>{const tile=document.createElement("span");tile.className="mosaic-tile";overlay.appendChild(tile);return tile});
+ document.body.appendChild(overlay);
+ order.forEach((tileIndex,sequence)=>{tiles[tileIndex].style.animationDelay=(sequence*stagger)+"ms";tiles[tileIndex].classList.add("cover")});
+ await delay((total-1)*stagger+duration+30);
+ changeView();
+ // Reverse the exact same tile order to reveal the destination view.
+ order.forEach((tileIndex,sequence)=>{const reverseSequence=total-1-sequence;tiles[tileIndex].style.animationDelay=(reverseSequence*stagger)+"ms";tiles[tileIndex].classList.remove("cover");tiles[tileIndex].classList.add("reveal")});
+ await delay((total-1)*stagger+duration+30);
+ overlay.remove();
+ transitionBusy=false;
+}
+function navigateTo(url,fromHistory=false){
+ const target=new URL(url,location.href);
+ if(target.origin!==location.origin||target.pathname!==location.pathname){location.href=target.href;return}
+ if(!fromHistory&&target.search===location.search)return;
+ runMosaic(()=>{
+  if(!fromHistory)history.pushState({},"",target.pathname+target.search+target.hash);
+  applyRoute();
+ }).catch(()=>{transitionBusy=false;applyRoute()});
+}
+document.querySelectorAll('a[href*="music-archive"],a.back').forEach(link=>{
+ link.addEventListener("click",event=>{
+  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();navigateTo(link.href,false);
+ });
+});
+window.addEventListener("popstate",()=>navigateTo(location.href,true));
+applyRoute();
 
 const tracks=[
 ["Paper Moons","paper-moons.mp3"],
@@ -107,22 +170,32 @@ const audio=document.getElementById("audioPlayer"),list=document.getElementById(
 let selected=-1,seeking=false;
 const clock=n=>!Number.isFinite(n)||n<0?"0:00":Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
 function selection(){
-now.textContent=selected<0?"Nothing Selected Yet":tracks[selected].title;
-list.querySelectorAll("button").forEach((b,i)=>{const active=i===selected;b.setAttribute("aria-current",String(active));b.querySelector(".track-state").textContent=active?(audio.paused?"Selected":"Playing"):""});
-const ready=selected>=0;play.disabled=!ready;previous.disabled=!ready;next.disabled=!ready;seek.disabled=!ready;
+ now.textContent=selected<0?"Nothing Selected Yet":tracks[selected].title;
+ list.querySelectorAll("button").forEach((b,i)=>{const active=i===selected;b.setAttribute("aria-current",String(active));b.querySelector(".track-state").textContent=active?(audio.paused?"Selected":"Playing"):""});
+ const ready=selected>=0;play.disabled=!ready;previous.disabled=!ready;next.disabled=!ready;seek.disabled=!ready;
 }
 function playState(){const on=!audio.paused&&!audio.ended;play.textContent=on?"Ⅱ":"▶";play.setAttribute("aria-label",on?"Pause":"Play");play.title=on?"Pause":"Play";selection()}
 function choose(i,autoplay=true){
-selected=(i+tracks.length)%tracks.length;
-audio.pause();audio.src=tracks[selected].url;audio.load();seek.value=0;elapsed.textContent="0:00";duration.textContent="0:00";
-status.textContent="Loading “"+tracks[selected].title+"”…";selection();playState();
-if(autoplay){const p=audio.play();if(p&&p.catch)p.catch(()=>{status.textContent="Playback couldn't start. Please check your connection and try again.";playState()})}
+ selected=(i+tracks.length)%tracks.length;
+ audio.pause();audio.src=tracks[selected].url;audio.load();seek.value=0;elapsed.textContent="0:00";duration.textContent="0:00";
+ status.textContent="Loading “"+tracks[selected].title+"”…";selection();playState();
+ if(autoplay){const promise=audio.play();if(promise&&promise.catch)promise.catch(()=>{status.textContent="Playback couldn't start. Please check your connection and try again.";playState()})}
 }
-tracks.forEach((t,i)=>{const li=document.createElement("li"),b=document.createElement("button"),no=document.createElement("span"),name=document.createElement("span"),state=document.createElement("span");li.className="track";b.type="button";b.className="track-button";b.setAttribute("aria-current","false");no.className="track-no";no.textContent=String(i+1).padStart(2,"0");name.className="track-title";name.textContent=t.title;state.className="track-state";b.append(no,name,state);b.addEventListener("click",()=>choose(i,true));li.append(b);list.append(li)});
-play.addEventListener("click",()=>{if(selected<0)return;if(audio.paused)audio.play().catch(()=>status.textContent="Playback couldn't start. Please check your connection and try again.");else audio.pause()});
+tracks.forEach((t,i)=>{
+ const li=document.createElement("li"),b=document.createElement("button"),no=document.createElement("span"),name=document.createElement("span"),state=document.createElement("span");
+ li.className="track";b.type="button";b.className="track-button";b.setAttribute("aria-current","false");
+ no.className="track-no";no.textContent=String(i+1).padStart(2,"0");name.className="track-title";name.textContent=t.title;state.className="track-state";
+ b.append(no,name,state);b.addEventListener("click",()=>choose(i,true));li.append(b);list.append(li);
+});
+play.addEventListener("click",()=>{
+ if(selected<0)return;
+ if(audio.paused)audio.play().catch(()=>status.textContent="Playback couldn't start. Please check your connection and try again.");
+ else audio.pause();
+});
 previous.addEventListener("click",()=>{if(selected>=0)choose(selected-1,true)});
 next.addEventListener("click",()=>{if(selected>=0)choose(selected+1,true)});
-audio.addEventListener("play",()=>{status.textContent="Now playing.";playState()});audio.addEventListener("pause",playState);
+audio.addEventListener("play",()=>{status.textContent="Now playing.";playState()});
+audio.addEventListener("pause",playState);
 audio.addEventListener("loadedmetadata",()=>{duration.textContent=clock(audio.duration);status.textContent="Ready when you are."});
 audio.addEventListener("durationchange",()=>duration.textContent=clock(audio.duration));
 audio.addEventListener("timeupdate",()=>{elapsed.textContent=clock(audio.currentTime);if(!seeking&&Number.isFinite(audio.duration)&&audio.duration>0)seek.value=Math.round(audio.currentTime/audio.duration*1000)});
@@ -131,7 +204,8 @@ audio.addEventListener("error",()=>{status.textContent="This track couldn't be l
 audio.addEventListener("ended",()=>{if(selected<tracks.length-1)choose(selected+1,true);else{playState();status.textContent="You've reached the end of the collection. ♡"}});
 seek.addEventListener("input",()=>{seeking=true;if(Number.isFinite(audio.duration)&&audio.duration>0)elapsed.textContent=clock(Number(seek.value)/1000*audio.duration)});
 seek.addEventListener("change",()=>{if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=Number(seek.value)/1000*audio.duration;seeking=false});
-volume.addEventListener("input",()=>audio.volume=Number(volume.value));audio.volume=Number(volume.value);
+volume.addEventListener("input",()=>audio.volume=Number(volume.value));
+audio.volume=Number(volume.value);
 selection();playState();
 })();
 </script>
